@@ -3,48 +3,17 @@
 Keep track of invoices, see which ones need attention, prepare a polite reminder and record what happened.
 Everything runs in your browser and stays on your device. Accounts exist only on this device, and there is no server.
 
-## Run it on Windows
+## Use it
 
-1. Unzip the folder somewhere permanent, such as Documents.
-2. Double-click **Start Invoice App.cmd**. If Windows shows a warning for a downloaded file, choose *More info*, then *Run anyway*.
-3. The app opens at <http://localhost:5280>. Keep the small black window open while you use the app; close it to stop.
-
-### Or install it, without the black window
-
-Double-click **Install Invoice App.cmd**. It copies the app into your Windows account and adds *Invoice Follow-Up* to the Start menu and
-desktop. It needs no administrator rights and downloads nothing. With Chrome or Edge as the default browser the app opens in a window of its
-own. A small server keeps running, hidden, until you log out of Windows. **Remove Invoice App.cmd** takes the app away and leaves your
-records in the browser. To update an installed copy, unzip the new version and run its installer.
-
-Your records belong to one browser. The app opens in your default browser, so use the same one as before.
-
-The launcher uses PowerShell, which comes with Windows, to serve the `dist` folder to your own computer only.
-
-Always open the app at that exact address and in the same browser profile. Browsers tie stored data to both, so
-`127.0.0.1`, another port, another browser or another profile shows an empty app. Opening `dist/index.html` directly does not work.
-
-### Update from an earlier version
-
-Your records are in the browser, not in this folder, so replacing the folder keeps them.
-
-1. In the old version, open *Settings* and choose *Save encrypted backup*, to be safe.
-2. Close the small black window.
-3. Unzip the new version, start it as above and log in with the same passphrase. A workspace from before
-   accounts existed is listed as *My account*; rename it in *Settings*.
-
-Backups from earlier versions still open. A backup made with this version may not open in an earlier one.
-Once this version has opened your records, an earlier version can no longer read them in the browser.
-
-The launcher and installer need the built `dist` folder, which is not in the repository. In a clone, run `npm install` and `npm run build` first.
-
-## Use the hosted version
-
-The same static files can be served from any HTTPS address; `vercel.json` holds the settings for Vercel. The host only delivers the app.
+Open <https://invoice-follow-up-topaz.vercel.app>. The built files are static, so any HTTPS host can serve them; `vercel.json` holds the settings for Vercel.
+The host only delivers the app.
 Records are still encrypted and kept in the browser that opens it. Like any website, the host can see visitors' IP addresses and which
 app files they load, but no records. Leave hosting extras such as Web Analytics and Speed Insights off.
 
 Each address has its own storage, so records made at `localhost:5280` do not appear at a hosted address. To move them, save an encrypted
 backup at one and restore it at the other. Keep using one address for daily work, because the two copies change separately.
+
+An offline Windows version, with a launcher and installer, is handed out separately and is not in this repository.
 
 ## Run it with Node (any system)
 
@@ -84,7 +53,6 @@ The browser checks need `npx playwright install chromium` once, or `CHROME_PATH`
 - The security policy blocks requests and form posts. No browser policy can block every channel, such as a page navigating away,
   so the audits also check that the code never does it.
 - CSV exports, printed PDFs, QR pictures and saved copies of attached files are not encrypted. Delete them when you are done with them.
-- A phone can't run the Windows launcher. Use the hosted version there; the records still stay on the phone.
 
 ## Accounts
 
@@ -156,7 +124,6 @@ because that would send the phone number and message to a website.
 | `src/app` | Login and create-account screens, navigation, inactivity lock |
 | `src/features` | Overview, invoices and payments, import, reminders, customers, reports, printing, UPI codes, settings |
 | `src/ui`, `src/styles` | Shared components and design tokens for the Paper and Night Desk themes |
-| `tools` | The Windows launcher and installer |
 
 React, React DOM and `qrcode-generator` (MIT, makes the UPI code) are the only runtime dependencies. The security policy in `index.html` blocks all connections
 (`connect-src 'none'`), remote scripts, images, fonts and form posts. Instrument Sans is bundled under the SIL Open Font License
