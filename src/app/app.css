@@ -1,0 +1,106 @@
+.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; font-stretch: 85%; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.brand img { border-radius: var(--radius-control); }
+
+/* ---- Before unlock ---- */
+.gate { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; justify-items: center; padding: var(--space-5); gap: var(--space-5); }
+.gate__top { width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.gate__sheet {
+  align-self: center; margin-bottom: var(--space-8);
+  display: grid; grid-template-columns: 1.1fr 1fr; width: min(960px, 100%);
+  background: var(--sheet); border-radius: var(--radius-panel); box-shadow: var(--lift);
+}
+.gate__sheet--single { grid-template-columns: 1fr; width: min(440px, 100%); }
+.gate__sheet > .empty { padding: var(--space-6); }
+.gate__aside, .gate__form { padding: var(--space-6); }
+.gate__aside { display: grid; align-content: start; gap: var(--space-4); border-right: 1px solid var(--rule); }
+.gate__aside h1 { font-size: var(--text-2xl); font-stretch: 85%; max-width: 14ch; }
+.gate__title { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+/* Names are free text, so a long one without spaces must break. */
+.wrap { overflow-wrap: anywhere; }
+.gate__who { display: grid; padding: var(--space-3) 0; border-block: 1px solid var(--rule); overflow-wrap: anywhere; }
+.gate__more { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.accounts { min-width: 0; margin: 0; padding: 0; border: 0; }
+.accounts legend { padding: 0 0 var(--space-1); }
+.accounts__item { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) 0; border-top: 1px solid var(--rule); cursor: pointer; line-height: 1.35; }
+.accounts__item:last-child { border-bottom: 1px solid var(--rule); }
+.accounts__item:hover { background: var(--well); }
+.accounts__item input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+.accounts__item > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.gate__forgot { padding-top: var(--space-4); border-top: 1px solid var(--rule); }
+.facts { border-top: 2px solid var(--rule-strong); margin-top: var(--space-2); }
+.facts > div { padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+.facts > div:last-child { border-bottom: 0; }
+.facts dt { font-weight: 600; font-size: var(--text-sm); }
+.facts dd { color: var(--ink-2); font-size: var(--text-sm); }
+
+.theme-switch { display: inline-flex; border: 1px solid var(--control); border-radius: var(--radius-control); overflow: clip; }
+.theme-switch button { flex: 1; min-height: 28px; padding: 0 10px; border: 0; background: none; font-size: var(--text-xs); color: var(--ink-2); white-space: nowrap; }
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button:focus-visible { outline-offset: -2px; }
+.theme-switch button[aria-pressed='true'] { background: var(--ink); color: var(--sheet); font-weight: 600; }
+
+/* ---- Shell: a desk with the working sheet laid on it ---- */
+.shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100dvh; }
+.rail { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5) var(--space-4); overflow-y: auto; }
+.rail__nav { display: grid; gap: 2px; }
+.rail__link { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; text-align: left; }
+.rail__link:hover { color: var(--ink); }
+.rail__link[aria-current] { color: var(--ink); background: var(--sheet); font-weight: 600; }
+.rail__count { margin-left: auto; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--alarm); color: var(--on-alarm); font-size: var(--text-xs); font-weight: 600; text-align: center; line-height: 20px; }
+.rail__foot { margin-top: auto; display: grid; gap: var(--space-3); }
+.rail__account { display: grid; justify-items: start; gap: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+.rail__account p { display: grid; }
+.sheet { min-width: 0; margin: var(--space-3) var(--space-3) var(--space-3) 0; padding: var(--space-6) var(--space-7) var(--space-8); background: var(--sheet); border-radius: var(--radius-panel); box-shadow: var(--lift); }
+.sheet:focus { outline: none; }
+.sheet__screen { max-width: 1120px; margin: 0 auto; animation: settle var(--settle) var(--ease); }
+@keyframes settle { from { opacity: 0; } }
+
+.skip { position: fixed; z-index: 70; left: var(--space-3); top: -60px; padding: var(--space-2) var(--space-4); background: var(--ink); color: var(--sheet); border-radius: var(--radius-control); }
+.skip:focus { top: var(--space-3); }
+.lock-warning { position: fixed; z-index: 50; top: var(--space-4); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: var(--space-3); width: max-content; max-width: calc(100vw - 32px); padding: 10px var(--space-4); border-radius: var(--radius-control); background: var(--ink); color: var(--sheet); font-size: var(--text-sm); box-shadow: var(--lift); }
+
+@media (max-width: 1000px) { .sheet { padding: var(--space-5) var(--space-5) var(--space-8); } }
+
+@media (max-width: 760px) {
+  .gate { padding: var(--space-4); }
+  .gate__sheet { grid-template-columns: 1fr; align-self: start; margin-bottom: var(--space-5); }
+  .gate__aside, .gate__form { padding: var(--space-5); }
+  .gate__aside { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .theme-switch button { min-height: 40px; }
+
+  /* The rail splits into a top bar and a bottom tab bar. */
+  .shell { display: block; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .rail { position: static; height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-4); overflow: visible; }
+  .rail__foot { margin: 0; }
+  /* Both are also in Settings. */
+  .rail__foot .theme-switch, .rail__account { display: none; }
+  .rail__add { order: 1; margin-left: auto; padding: 0 var(--space-3); }
+  .rail__foot { order: 2; }
+  .rail__lock { padding: 0 var(--space-3); }
+  .rail .brand { font-size: 0; gap: 0; }
+  .rail__nav { position: fixed; z-index: 30; inset: auto 0 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); background: var(--desk); border-top: 1px solid var(--rule); }
+  .rail__link { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 0; font-size: var(--text-xs); position: relative; }
+  .rail__count { position: absolute; top: 2px; left: calc(50% + 8px); min-width: 18px; line-height: 18px; }
+  .sheet { margin: 0; padding: var(--space-5) var(--space-4) var(--space-7); border-radius: 0; box-shadow: none; min-height: calc(100dvh - 120px); }
+}
+
+.leftover { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); max-width: 1120px; margin: 0 auto var(--space-4); padding: var(--space-3) var(--space-4); background: var(--accent-wash); border-radius: var(--radius-control); overflow-wrap: anywhere; }
+.leftover > svg { color: var(--accent); }
+.keys > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--rule); }
+kbd { font: inherit; font-weight: 600; }
+@media (max-width: 760px) {
+  .leftover { grid-template-columns: auto minmax(0, 1fr); }
+  .leftover > .row { grid-column: 2; }
+}
+
+/* ---- Paper: only the document, in black on white, whichever theme is on ---- */
+@media print {
+  @page { margin: 14mm; }
+  :root, :root[data-theme] {
+    color-scheme: light;
+    --desk: #fff; --sheet: #fff; --well: #fff; --ink: #000; --ink-2: #333; --rule: #bbb; --rule-strong: #000; --accent: #000; --alarm: #000;
+  }
+  .rail, .skip, .toasts, .leftover, .lock-warning, .no-print { display: none !important; }
+  .shell { display: block; padding: 0; }
+  .sheet { margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+}

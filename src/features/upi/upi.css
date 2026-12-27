@@ -1,0 +1,5 @@
+.upi { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+.upi > div { display: grid; justify-items: start; gap: var(--space-2); }
+.upi__code { width: 148px; height: 148px; border: 1px solid var(--rule); }
+.wrap { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .upi { grid-template-columns: minmax(0, 1fr); } }

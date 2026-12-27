@@ -1,0 +1,42 @@
+.rem { display: grid; gap: var(--space-5); }
+.rem .page-head { padding-bottom: 0; }
+
+.rem-stages { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; border: 0; border-block: 1px solid var(--rule); }
+.rem-stage { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); cursor: pointer; transition: background var(--quick); }
+.rem-stage + .rem-stage { border-left: 1px solid var(--rule); }
+.rem-stage:hover { background: var(--well); }
+.rem-stage:has(:checked) { background: var(--accent-wash); }
+.rem-stage:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rem-stage input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; outline: none; }
+.rem-stage strong { display: block; font-weight: 600; }
+
+.rem-columns { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--space-6); align-items: start; }
+
+/* The message reads as a letter: ruled address lines, then plain text to write on. */
+.rem-letter { border: 1px solid var(--control); border-radius: var(--radius-control); }
+.rem-line { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-4); border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.rem-line__label { width: 56px; flex: none; color: var(--ink-2); font-size: var(--text-sm); }
+.rem-subject { flex: 1; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; font-weight: 600; }
+.rem-body { display: block; width: 100%; min-height: 280px; padding: var(--space-5) var(--space-4); border: 0; background: none; line-height: 1.6; resize: none; overflow: hidden; }
+.rem-body:focus-visible { outline-offset: -2px; }
+.rem-letter__foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--rule); }
+
+.rem-side { display: grid; gap: var(--space-5); }
+.rem-act { display: grid; justify-items: start; gap: var(--space-2); }
+.rem-record { display: grid; justify-items: start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--rule); animation: rise var(--settle) var(--ease); }
+
+@media (max-width: 960px) {
+  .rem-columns { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+}
+@media (max-width: 760px) {
+  .rem-stages { grid-template-columns: 1fr; }
+  .rem-stage + .rem-stage { border-left: 0; border-top: 1px solid var(--rule); }
+  .rem-act .btn, .rem-record .btn { width: 100%; }
+  .rem-subject, .rem-body { font-size: 1rem; }
+}
+
+.rem-wording { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-5); margin: var(--space-4) 0; }
+.rem-wording .field { width: 260px; }
+.tpl-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px var(--space-4); }
+.tpl-names > div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tpl-names dt { font-weight: 600; }

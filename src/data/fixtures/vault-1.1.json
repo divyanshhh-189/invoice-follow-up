@@ -1,0 +1,61 @@
+{
+ "passphrase": "correct horse battery",
+ "meta": [
+  {
+   "id": "vault",
+   "format": 1,
+   "keyId": "4f72d5ff-f05a-45f4-b32f-4ba8321047b1",
+   "revision": 4,
+   "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": {
+     "bytes": "V+7e7bUOnxctTt9TlcZd9w=="
+    }
+   },
+   "verifier": {
+    "iv": {
+     "bytes": "MDSttVD6I4lHI2NG"
+    },
+    "data": {
+     "buffer": "eqPKaDA5EQ5QYfei6IbbhZ2iaF1465eCveJOJwrIakgdTr4="
+    }
+   },
+   "backup": {
+    "at": "2026-12-27T07:01:53.662Z",
+    "revision": 4
+   }
+  }
+ ],
+ "records": [
+  {
+   "id": "076b78fc-14f2-47d4-ba94-2891d355e51a",
+   "iv": {
+    "bytes": "yWQZNr2G48ORzCFm"
+   },
+   "data": {
+    "buffer": "/24bgaWtUI2AI7cB7P3ywSDTNpaASfwLPPoQ4XeoMx5xb0JzYZ2SOcN5kLBRhFAM93jm6rlajCCwk8HGGIMQkHHlyy7iKpJ837MLgpkPwX3BKgPH3fQc8wKK5wCoth9QMD+q1a+GFQECvrfByN4q6/55mY0gpswSH16nY+QFGuzs4OSsV2IXQRqia+tF1rmAhecfGYYrcgd2gq2OO6OSkeZtvc5beA0wOEJGUs5qP8lndB9Xzcgrt/DwEffwCQ/UX9s2swMBsnOXGtEvpj7y6CCnUtK9PpOQ0/l82Jfkb+VZmUDVINDFlrWZlqnyjzpeUncbN3pBxxeWrcjJm+1VW6RsvLBM6uBT7o1B9l114uD4obKeUY3w0SzurEYHT/bXnKpxOrklGtAGMZFFmFGVrBRdQWLs7UPGDS8VaLMMGQL3NwJ/I89hTMdbGQDDKJ5Uyz9SVdEt0Kj0rxP7yFzTa0WIH4366hUh2eesaD82t6U0Wn7Ex/9r"
+   }
+  },
+  {
+   "id": "3f98e249-dd1e-4460-9879-5dae3124d02e",
+   "iv": {
+    "bytes": "9eJ7E3I+oiyOyLrM"
+   },
+   "data": {
+    "buffer": "CADfv7Qn73wdR27UhehagWaEmkEjao40qKvg51eSWqPmRyyaFYtyurNyNu/UruU5qk5mpx0X3kat3azTeXIAFKkfmCGBj9N3vLD9l31xFYsXycciCwmSTnENmnuuO+p4zC7rwfXufFx4ytliysrUIz0UuiD1K9288m+/zEjUXCwn+dglX+zwzkMOkX9R3UO0nUt4QKslE4arqNW1fThQrX1ljfbHi4HIZdm8gHypd0UdIiN5NfnAJDtbc/kBp1EUalCDb+2KN14gia/lqXgd5qNqIRa1E8oVvRPF"
+   }
+  },
+  {
+   "id": "533079c8-a1e1-44a7-9bdd-d4e2bce63d76",
+   "iv": {
+    "bytes": "dL2S8Lec4Mo13493"
+   },
+   "data": {
+    "buffer": "T7HPTLtPQI90IdhMWax4xOxUStPm4sMTi0k3lLd1MeI00uavTHif1wjeTpwCtak2v5UmQ54ZQ6+Xx7Uo3iYqKI2FJp84HlD2XjXuAXtOIWKQmqrK8mXqQxCBf8EbGVDNRQTGuqci53Q+hfngcXaIZL6eZ/ri7dkl64rJ4WMBILScyCGFyCPFirfGaRoCk8VWY9UdGcHi6AdjBRj5BI9uMJR8ZF7biJ/3nExAqhuRAdqLckfKJ+bQlOX9GGqrr3s2g/0KPlgfVUpa8bJFJb7RjgpyRT8="
+   }
+  }
+ ],
+ "backup": "{\"format\":\"invoice-follow-up-backup\",\"version\":1,\"createdAt\":\"2026-12-27T07:01:53.662Z\",\"kdf\":{\"name\":\"PBKDF2\",\"hash\":\"SHA-256\",\"iterations\":600000,\"salt\":\"V+7e7bUOnxctTt9TlcZd9w==\"},\"iv\":\"0KQFHXdu3ChpoQVe\",\"data\":\"P0wItx/YCftZtYLfdMRxYqeKh9aGKYt/4bzI4mLPq2T2rOxcfK0kz2W0D2lhW7vj8PFS9wgQvYHt3l0/4RXYE+1x5jiidq2F5WJicnSPfdAoXm6GCsM320ao93mRjI1q3zqC5xdMBQqVa42u6PaaLB2X0W0QdfATsLCfOTJGSHvprXGZMzzN4uYocaBEmdkiLX6iUnPBBT2wwrfrwGesSAGQOoeFWz2134l7nenxhI8LUI1o7vkIj/ltJm6G61/3ARCKXp/lTOAeIdHj1HiHxNwzULYf2nrxLHDYNeJg/G9vAuZF+CcSbbFnK+wZYLk3+a16HXBts7tPFrIeoKCXkoC5qXpnVA/PJIVGz369ZC7kBvq02WR/Bizk2V0CVF30+ggcHBbqmaa6Nj7yToVPu14XB7sKgV+e6oUqMQJH4b0hr/ODoYq4TY9ov0rxpaxnyEESWEvhilHNK6e2GwEMQreQSgztn3sXaEOUuoA6v37Ic7gHmGRojXnG7HNwMKMVo/PoT6PNUSfgFkyOw5P+1KviTUboCAqE3XKv+8kP60XJbycYYfLOrrkwbqMBrU9efxheJ5pHNaKLfqAq8/uJgEhK2tKvHlD5j6GPlcNQrslOb9/m/QslfgQk53hmykS80ZBSMfu1niuW07fD9V3utVpkHtyNqHDQ7tqQwRk1OxBym2Az1uW2H9277y7F9Auc8+6bZ5LZsi6ijRZDn96nBj1dlwOFmIXUalh2tlkoL/anyxuvlqXRgmL3MHOzQnXQSsXt6db4Ii+Uq9cvYJ9D88772TSQOZn3FVADEbK2abqZwsvIZ1Bh+EGMtaE2hSK16SXszQ0KGBKCINfghoenfAcDFX6nmr5M/qL3qAXzeQQOT3MahNY69aSb98JIALaB1XV3jjBNGItm+Ra8VOnvA4XLFLBhd6QhFsKFUH8G5XYCtjXgaBfVfNh8MGfP4w0piw==\"}"
+}
