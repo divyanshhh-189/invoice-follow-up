@@ -42,9 +42,11 @@ interface Props {
   onOpen: (id: string) => void;
   onEdit: (id: string) => void;
   onCompose: (id: string) => void;
+  /** Starts the reminders for these invoices, one after another. */
+  onRemind: (ids: string[]) => void;
 }
 
-export function InvoiceList({ invoices, activity, today, state, onStateChange, focusId, onAdd, onImport, onRepeats, startInSearch, onOpen, onEdit, onCompose }: Props) {
+export function InvoiceList({ invoices, activity, today, state, onStateChange, focusId, onAdd, onImport, onRepeats, startInSearch, onOpen, onEdit, onCompose, onRemind }: Props) {
   const confirm = useConfirm();
   const run = useRun();
   const toastWithUndo = useUndoToast();
@@ -177,6 +179,7 @@ export function InvoiceList({ invoices, activity, today, state, onStateChange, f
           {selected.length > 0 && (
             <div className="inv-bulk" role="region" aria-label="Actions for selected invoices">
               <strong className="num">{selected.length} selected</strong>
+              {state.filter !== 'archived' && <Button variant="primary" icon="external" onClick={() => onRemind(selected)}>Remind selected</Button>}
               <Menu
                 label="Change status" align="start" trigger={{ text: 'Change status' }}
                 items={[

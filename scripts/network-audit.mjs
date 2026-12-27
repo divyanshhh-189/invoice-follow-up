@@ -34,6 +34,9 @@ const URL_PATTERN = /(?:https?|wss?|ftp):\/\/[^\s"'`<>()\\]+/gi;
 /** "//host.tld/..." in a place that loads files. */
 const PROTOCOL_RELATIVE = /(?:src|href|action|data)\s*=\s*["']\/\/[^"']+|url\(\s*["']?\/\/[^)"']+/gi;
 
+const WORKER_FILES = ['src/offline/worker.ts', 'dist/sw.js'];
+const START_WORKER = /\bserviceWorker\s*\.\s*register\s*\(\s*(["'`])\/sw\.js\1\s*\)/g;
+
 const REQUIRED_POLICY = { 'default-src': ["'none'", "'self'"], 'connect-src': ["'none'"], 'form-action': ["'none'"], 'object-src': ["'none'"] };
 const LOCAL_SOURCES = /^('none'|'self'|data:|blob:|'(nonce|sha256|sha384|sha512)-.+')$/;
 
@@ -61,8 +64,12 @@ function scan(file) {
   if (!TEXT.has(extension)) return;
   const text = withoutComments(readFileSync(file, 'utf8'), extension);
   const lineAt = (index) => text.slice(0, index).split('\n').length;
+  // Offline use needs one worker: the one line that starts it, and `fetch` inside it. Nothing else is excused.
+  const inWorker = WORKER_FILES.includes(relative(root, file).split('\\').join('/'));
+  const checked = text.replace(START_WORKER, (match) => ' '.repeat(match.length));
   for (const [name, pattern] of NETWORK_APIS) {
-    for (const match of text.matchAll(new RegExp(pattern, 'g'))) report(file, lineAt(match.index), `uses ${name}`);
+    if (name === 'fetch' && inWorker) continue;
+    for (const match of checked.matchAll(new RegExp(pattern, 'g'))) report(file, lineAt(match.index), `uses ${name}`);
   }
   for (const match of text.matchAll(URL_PATTERN)) {
     if (!INERT_URLS.some((prefix) => match[0].startsWith(prefix))) report(file, lineAt(match.index), `has the address ${match[0].slice(0, 80)}`);

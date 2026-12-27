@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNav, type Target } from '../../app/nav';
 import { useRecords } from '../../app/records';
 import type { Invoice } from '../../data';
-import { Button, EmptyState, ErrorState, Loading, PageHeader } from '../../ui';
+import { Button, EmptyState, ErrorState, Loading, PageHeader, useToast } from '../../ui';
 import { ImportScreen } from '../import/ImportScreen';
 import { PrintInvoice } from '../print/PrintInvoice';
 import { ReminderComposer } from '../reminders/ReminderComposer';
+import { reminderQueue } from '../reminders/queue';
 import { InvoiceDetail } from './InvoiceDetail';
 import { InvoiceForm } from './InvoiceForm';
 import { InvoiceList } from './InvoiceList';
@@ -33,7 +34,9 @@ type View =
   | { name: 'import' }
   | { name: 'repeats' }
   | { name: 'detail' | 'print'; id: string }
-  | { name: 'compose'; id: string; resume?: unknown };
+  | { name: 'compose'; id: string; resume?: unknown }
+  /** Reminders for several invoices. `at` is the one on screen. */
+  | { name: 'queue'; ids: string[]; at: number };
 
 function firstView(entry: InvoicesEntry): View {
   switch (entry.view) {
@@ -47,7 +50,7 @@ function firstView(entry: InvoicesEntry): View {
 
 /** Where to land if the user leaves Invoices from this view and comes back. Edits and drafts reopen on the invoice. */
 function reopens(view: View): Target {
-  if (view.name === 'list' || view.name === 'import' || view.name === 'repeats') return { screen: 'invoices' };
+  if (view.name === 'list' || view.name === 'import' || view.name === 'repeats' || view.name === 'queue') return { screen: 'invoices' };
   return { screen: 'invoices', entry: view.id ? { view: 'detail', id: view.id } : { view: 'new' } };
 }
 
@@ -55,6 +58,7 @@ function reopens(view: View): Target {
 export function InvoicesScreen({ entry = { view: 'list' }, onDirtyChange }: InvoicesScreenProps) {
   const { status, invoices, activity, business, today, reload } = useRecords();
   const { pushInner, replaceTarget, back, mayLeave } = useNav();
+  const toast = useToast();
   const [stack, setStack] = useState<View[]>(() => [firstView(entry)]);
   const [list, setList] = useState<ListState>(() => ({
     ...INITIAL_LIST,
@@ -81,6 +85,22 @@ export function InvoicesScreen({ entry = { view: 'list' }, onDirtyChange }: Invo
     if (view.name !== 'list') window.scrollTo(0, 0);
   }, [view]);
 
+  const remind = (picked: string[]) => {
+    const ids = reminderQueue(invoices, picked, today);
+    if (ids.length === 0) { toast('None of those can be reminded. Paid invoices and drafts are left out.', { tone: 'error' }); return; }
+    const left = picked.length - ids.length;
+    if (left > 0) toast(`${left} left out, because a paid invoice or a draft needs no reminder`);
+    void open({ name: 'queue', ids, at: 0 });
+  };
+  /** Moves on, asking first if the wording on screen would be lost. */
+  const nextInQueue = async () => {
+    if (view.name !== 'queue') return;
+    if (view.at + 1 >= view.ids.length) { back(); return; }
+    if (!(await mayLeave())) return;
+    onDirtyChange(false);
+    setStack((all) => [...all.slice(0, -1), { ...view, at: view.at + 1 }]);
+  };
+
   const onSaved = (invoice: Invoice, created: boolean) => {
     // The leave guard must be off before the browser history moves.
     onDirtyChange(false);
@@ -99,7 +119,7 @@ export function InvoicesScreen({ entry = { view: 'list' }, onDirtyChange }: Invo
   }
 
   const find = (id?: string) => invoices.find((i) => i.id === id) ?? (saved && saved.id === id ? saved : undefined);
-  const key = `${stack.length}-${view.name}`;
+  const key = `${stack.length}-${view.name}${view.name === 'queue' ? `-${view.at}` : ''}`;
 
   if (view.name === 'list') {
     return (
@@ -115,6 +135,7 @@ export function InvoicesScreen({ entry = { view: 'list' }, onDirtyChange }: Invo
           onOpen={(id) => open({ name: 'detail', id })}
           onEdit={(id) => open({ name: 'form', id })}
           onCompose={(id) => open({ name: 'compose', id })}
+          onRemind={remind}
         />
       </div>
     );
@@ -130,7 +151,7 @@ export function InvoicesScreen({ entry = { view: 'list' }, onDirtyChange }: Invo
 
   if (view.name === 'repeats') return <div className="inv-view" key={key}><Repeats onBack={back} /></div>;
 
-  const invoice = 'id' in view ? find(view.id) : undefined;
+  const invoice = view.name === 'queue' ? find(view.ids[view.at]) : 'id' in view ? find(view.id) : undefined;
   if (view.name !== 'form' || view.id) {
     if (!invoice) {
       return (
@@ -163,11 +184,12 @@ export function InvoicesScreen({ entry = { view: 'list' }, onDirtyChange }: Invo
         />
       )}
       {view.name === 'print' && invoice && <PrintInvoice invoice={invoice} onBack={back} />}
-      {view.name === 'compose' && invoice && (
+      {(view.name === 'compose' || view.name === 'queue') && invoice && (
         <ReminderComposer
-          invoice={invoice} activity={activity} today={today} resume={view.resume}
+          invoice={invoice} activity={activity} today={today} resume={view.name === 'compose' ? view.resume : undefined}
           senderName={senderName} onSenderNameChange={setSenderName}
           onBack={back} onDirtyChange={onDirtyChange}
+          queue={view.name === 'queue' ? { position: view.at + 1, total: view.ids.length, onNext: () => void nextInQueue() } : undefined}
         />
       )}
     </div>

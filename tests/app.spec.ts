@@ -168,7 +168,8 @@ test('bulk actions change only local records', async ({ page }) => {
   await openSection(page, 'Invoices');
   await page.getByLabel('Select all invoices shown').check();
   const bar = page.getByRole('region', { name: 'Actions for selected invoices' });
-  await expect(bar.getByRole('button', { name: /send|remind/i })).toHaveCount(0);
+  // Reminders are reviewed one at a time. Nothing in this bar sends.
+  await expect(bar.getByRole('button', { name: /send/i })).toHaveCount(0);
   await bar.getByRole('button', { name: 'Change status' }).click();
   await page.getByRole('menuitem', { name: 'Paid' }).click();
   await openSection(page, 'Overview');

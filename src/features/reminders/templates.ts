@@ -162,6 +162,15 @@ export function whatsappLink(phone: string | undefined, text: string): string {
   return `whatsapp://send?${number ? `phone=${number}&` : ''}text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * Opens the messages app on this device. `?&body=` is read by both Android and iPhone.
+ * Build this only in answer to the user's click, and never store it.
+ */
+export function smsLink(phone: string | undefined, text: string): string {
+  const number = phone && whatsappNumber(phone);
+  return `sms:${number ? `+${number}` : ''}?&body=${encodeURIComponent(text)}`;
+}
+
 /** Changes the name under an edited message without touching the rest of it. */
 export function replaceSignOff(body: string, from: string, to: string): string {
   for (const wording of ['en', 'hi'] as const) {

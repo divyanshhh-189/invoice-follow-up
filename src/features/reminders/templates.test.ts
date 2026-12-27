@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Activity, Invoice } from '../../data';
-import { draftReminder, mailtoLink, replaceSignOff, stageWarning, whatsappLink } from './templates';
+import { draftReminder, mailtoLink, replaceSignOff, smsLink, stageWarning, whatsappLink } from './templates';
 
 const TODAY = '2026-12-26';
 const invoice: Invoice = {
@@ -57,4 +57,10 @@ it('escapes everything in the WhatsApp link and never uses a web address', () =>
   const text = 'one\ntwo&phone=1 ₹';
   expect(whatsappLink('98765 00000', text)).toBe('whatsapp://send?phone=919876500000&text=one%0Atwo%26phone%3D1%20%E2%82%B9');
   expect(whatsappLink(undefined, text)).toBe('whatsapp://send?text=one%0Atwo%26phone%3D1%20%E2%82%B9');
+});
+
+it('escapes everything in the text message link and writes the number with its country code', () => {
+  expect(smsLink('98765 00000', 'one\ntwo&body=x')).toBe('sms:+919876500000?&body=one%0Atwo%26body%3Dx');
+  expect(smsLink('12; rm', 'hi')).toBe('sms:?&body=hi');
+  expect(smsLink(undefined, 'hi')).toBe('sms:?&body=hi');
 });

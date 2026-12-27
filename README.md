@@ -15,6 +15,12 @@ backup at one and restore it at the other. Keep using one address for daily work
 
 An offline Windows version, with a launcher and installer, is handed out separately and is not in this repository.
 
+## Offline
+
+After one visit, the built app opens without a connection. A small worker (`sw.js`) keeps a copy of the app's own files. A new
+version takes over once every tab of the app has been closed. The page itself still may not make any connection. The
+worker alone may, so that it can fetch those files; it does not read records, and the audits allow nothing else in it.
+
 ## Run it with Node (any system)
 
 Needs Node 22.12 or later.
@@ -107,11 +113,16 @@ Desktop alerts are off until you turn them on. They show counts, never names or 
 The overview suggests a backup when records have changed and the last one is a week old, or the day after your first invoice.
 Change or turn this off in *Settings*. The app knows that it made a file, not whether you still have it.
 
-## Reminders, WhatsApp and email
+## Reminders, WhatsApp, text messages and email
 
 The app prepares wording in English, Hindi or your own templates. It never sends anything, and a prepared reminder is not logged as contact. You can copy the message
 or open it in your email app. Opening it hands the message to that app, which has its own rules for storing and syncing drafts.
 After you send it, record the contact yourself.
+
+*Open in messages* passes the text to the phone's SMS app. Your mobile operator may charge for it.
+
+To remind several customers, tick their invoices on *Invoices* and choose *Remind selected*. The app shows one message at a
+time, and you send each yourself. Paid invoices, drafts and archived invoices are left out.
 
 WhatsApp works the same way and needs the WhatsApp app on the device. The app opens it directly and never uses a wa.me web link,
 because that would send the phone number and message to a website.
@@ -125,6 +136,6 @@ because that would send the phone number and message to a website.
 | `src/features` | Overview, invoices and payments, import, reminders, customers, reports, printing, UPI codes, settings |
 | `src/ui`, `src/styles` | Shared components and design tokens for the Paper and Night Desk themes |
 
-React, React DOM and `qrcode-generator` (MIT, makes the UPI code) are the only runtime dependencies. The security policy in `index.html` blocks all connections
-(`connect-src 'none'`), remote scripts, images, fonts and form posts. Instrument Sans is bundled under the SIL Open Font License
+React, React DOM and `qrcode-generator` (MIT, makes the UPI code) are the only runtime dependencies. The security policy in `index.html` blocks all connections from the page
+(`connect-src 'none'`; the offline worker may load the app's own files), remote scripts, images, fonts and form posts. Instrument Sans is bundled under the SIL Open Font License
 (`src/assets/fonts/OFL.txt`).

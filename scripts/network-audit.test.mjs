@@ -34,7 +34,20 @@ test('passes a clean app, with comments, namespaces and mailto links', () => {
   assert.equal(result.status, 0, result.text);
 });
 
+test('passes the offline worker and the one line that starts it', () => {
+  const result = audit({
+    'src/offline/register.ts': "navigator.serviceWorker.register('/sw.js');",
+    'src/offline/worker.ts': 'export const s = `fetch(event.request)`;',
+    'dist/sw.js': 'fetch(event.request)',
+    'dist/assets/a.js': 'navigator.serviceWorker.register(`/sw.js`)',
+  });
+  assert.equal(result.status, 0, result.text);
+});
+
 for (const [name, files, expected] of [
+  ['another worker', { 'src/a.ts': "navigator.serviceWorker.register('/other.js')" }, /uses service worker/],
+  ['another network call in the worker', { 'dist/sw.js': 'navigator.sendBeacon("/x")' }, /uses sendBeacon/],
+  ['a remote address in the worker', { 'dist/sw.js': 'fetch("https://api.example.com")' }, /api\.example\.com/],
   ['fetch', { 'src/a.ts': '\nawait fetch("/api");' }, /src\/a\.ts:2 {2}uses fetch/],
   ['window.fetch', { 'src/a.ts': 'window.fetch(url)' }, /uses fetch/],
   ['sendBeacon in the build', { 'dist/assets/a.js': 'navigator.sendBeacon("/x")' }, /uses sendBeacon/],

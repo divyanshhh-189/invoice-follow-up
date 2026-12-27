@@ -40,3 +40,4 @@
 .tpl-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px var(--space-4); }
 .tpl-names > div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tpl-names dt { font-weight: 600; }
+.rem-queue { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-4); background: var(--accent-wash); }

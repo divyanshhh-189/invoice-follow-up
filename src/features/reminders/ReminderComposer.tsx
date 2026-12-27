@@ -9,7 +9,7 @@ import { useSettings } from '../../app/useSettings';
 import { Button, Checkbox, Icon, Notice, PageHeader, SelectField, TextField, useConfirm, useToast } from '../../ui';
 import { useRun } from '../invoices/useRun';
 import {
-  LINK_SAFE_LENGTH, STAGES, draftReminder, fillTemplate, mailtoLink, replaceSignOff, stageWarning, toTemplate, valuesFor, whatsappLink,
+  LINK_SAFE_LENGTH, STAGES, draftReminder, fillTemplate, mailtoLink, replaceSignOff, smsLink, stageWarning, toTemplate, valuesFor, whatsappLink,
   type ReminderDraft, type Wording,
 } from './templates';
 import { TemplateDialog } from './TemplateDialog';
@@ -26,10 +26,12 @@ interface Props {
   onSenderNameChange: (name: string) => void;
   onBack: () => void;
   onDirtyChange: (dirty: boolean) => void;
+  /** Set when this is one of several reminders in a row. */
+  queue?: { position: number; total: number; onNext: () => void };
 }
 
 /** Prepares a message. It can copy it or hand it to a mail app, but it never sends one or says it did. */
-export function ReminderComposer({ invoice, activity, today, resume, senderName, onSenderNameChange, onBack, onDirtyChange }: Props) {
+export function ReminderComposer({ invoice, activity, today, resume, senderName, onSenderNameChange, onBack, onDirtyChange, queue }: Props) {
   const kept = resume as { stage: ReminderStage; edited: ReminderDraft } | undefined;
   const { templates, business } = useRecords();
   const { wording: language } = useSettings();
@@ -141,6 +143,7 @@ export function ReminderComposer({ invoice, activity, today, resume, senderName,
   };
   const openMail = () => openApp(mailtoLink(invoice.customerEmail, draft), 'the email app');
   const openWhatsapp = () => openApp(whatsappLink(invoice.customerPhone, draft.body), 'WhatsApp');
+  const openMessages = () => openApp(smsLink(invoice.customerPhone, draft.body), 'the messages app');
 
   const recordSent = async () => {
     setRecording(true);
@@ -160,6 +163,13 @@ export function ReminderComposer({ invoice, activity, today, resume, senderName,
         title="Prepare a reminder" back={{ label: 'Back', onClick: onBack }}
         sub={<span className="num">{invoice.customerName}, invoice {invoice.number}</span>}
       />
+
+      {queue && (
+        <div className="rem-queue">
+          <strong className="num" role="status">Reminder {queue.position} of {queue.total}</strong>
+          <Button small onClick={queue.onNext}>{queue.position === queue.total ? 'Finish' : taken ? 'Next invoice' : 'Skip'}</Button>
+        </div>
+      )}
 
       <fieldset className="rem-stages">
         <legend className="sr-only">Type of reminder</legend>
@@ -234,6 +244,13 @@ export function ReminderComposer({ invoice, activity, today, resume, senderName,
           </div>
 
           <div className="rem-act">
+            <Button icon="external" onClick={openMessages}>Open in messages</Button>
+            <p className="small muted">
+              For a text message. This leaves the app, and your mobile operator may charge for it. {invoice.customerPhone ? 'The saved number is filled in.' : 'No phone number is saved, so you pick the contact.'} On a computer this may do nothing.
+            </p>
+          </div>
+
+          <div className="rem-act">
             <Button icon="external" onClick={openMail}>Open in email app</Button>
             <p className="small muted">
               This leaves the app. The message{invoice.customerEmail ? ' and address are' : ' is'} passed to the email program this device uses, which may be webmail. You press send there.
@@ -245,7 +262,7 @@ export function ReminderComposer({ invoice, activity, today, resume, senderName,
               {recorded ? (
                 <>
                   <p className="row"><Icon name="check" /> Recorded in the activity log.</p>
-                  <Button onClick={onBack}>Done</Button>
+                  {!queue && <Button onClick={onBack}>Done</Button>}
                 </>
               ) : (
                 <>
