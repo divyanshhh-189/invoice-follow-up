@@ -5,6 +5,9 @@ import { GateFrame } from './GateFrame';
 import { messageOf } from './messageOf';
 import { RestoreDialog } from './RestoreDialog';
 
+/** The introduction sits beside the form here. Narrower than this, it sits above, and focusing a field would scroll past it. */
+const SIDE_BY_SIDE = '(min-width: 761px) and (hover: hover)';
+
 /** The first screen on a new device. With `onCancel`, it adds another account beside those already there. */
 export function CreateAccount({ onCancel }: { onCancel?: () => void }) {
   const [name, setName] = useState('');
@@ -18,6 +21,8 @@ export function CreateAccount({ onCancel }: { onCancel?: () => void }) {
   const [failure, setFailure] = useState('');
   const [restoring, setRestoring] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  // Someone who chose "Create account" wants the form. A first visitor should read the introduction first.
+  const [startInForm] = useState(() => !!onCancel || matchMedia(SIDE_BY_SIDE).matches);
 
   const unnamed = name.trim() ? '' : 'Enter a name for the account.';
   const short = passphrase.length < MIN_PASSPHRASE_LENGTH ? `Use at least ${MIN_PASSPHRASE_LENGTH} characters.` : '';
@@ -55,7 +60,7 @@ export function CreateAccount({ onCancel }: { onCancel?: () => void }) {
     </>}>
       <form ref={form} className="stack" onSubmit={submit} noValidate>
         <h2>Create {onCancel ? 'another' : 'your'} account</h2>
-        <TextField label="Account name" autoComplete="username" autoFocus maxLength={MAX_ACCOUNT_NAME} value={name} onChange={(e) => { setName(e.target.value); setNameError(''); }}
+        <TextField label="Account name" autoComplete="username" autoFocus={startInForm} maxLength={MAX_ACCOUNT_NAME} value={name} onChange={(e) => { setName(e.target.value); setNameError(''); }}
           hint="Your name or your business. Shown on the login page." error={(tried ? unnamed : '') || nameError} />
         <PassphraseField label="Passphrase" autoComplete="new-password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)}
           hint={`At least ${MIN_PASSPHRASE_LENGTH} characters. A few unrelated words are easier to remember and harder to guess.`} error={tried ? short : ''} />
