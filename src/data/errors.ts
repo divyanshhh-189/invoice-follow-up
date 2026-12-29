@@ -1,7 +1,7 @@
 import type { InvoiceErrors } from './types';
 
 export type DataErrorCode =
-  | 'locked' | 'wrong-passphrase' | 'weak-passphrase' | 'vault-exists' | 'vault-changed' | 'invalid-invoice'
+  | 'locked' | 'wrong-passphrase' | 'wrong-recovery-code' | 'weak-passphrase' | 'vault-exists' | 'vault-changed' | 'invalid-invoice'
   | 'invalid-account-name' | 'name-taken' | 'invalid-payment' | 'invalid-item' | 'customer-exists' | 'invalid-file' | 'not-found'
   | 'invalid-backup' | 'unsupported' | 'storage-full' | 'storage-unavailable' | 'damaged';
 
@@ -23,6 +23,9 @@ export class LockedError extends DataError {
 }
 export class WrongPassphraseError extends DataError {
   constructor() { super('wrong-passphrase', 'That passphrase doesn’t match.'); }
+}
+export class WrongRecoveryCodeError extends DataError {
+  constructor() { super('wrong-recovery-code', 'That recovery code doesn’t match.'); }
 }
 export class WeakPassphraseError extends DataError {
   constructor(minLength: number) { super('weak-passphrase', `Use at least ${minLength} characters.`); }

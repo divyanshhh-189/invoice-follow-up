@@ -127,23 +127,30 @@ export function ReminderComposer({ invoice, activity, today, resume, senderName,
     if (await copy(draft.body, 'Message copied. It has not been sent')) await logPrepared('Copied to the clipboard.');
   };
 
-  /** Builds the link here, on the click, and drops it straight after. */
-  const openApp = (link: string, app: string) => {
+  /**
+   * Builds the link here, on the click, and drops it straight after. Hindi letters take nine characters each in a
+   * link, so many messages don't fit. Those are copied instead, and the app opens for the user to paste.
+   */
+  const openApp = async (linkFor: (body: string) => string, app: string) => {
+    const whole = linkFor(draft.body);
+    const paste = whole.length > LINK_SAFE_LENGTH;
+    const link = paste ? linkFor('') : whole;
     if (link.length > LINK_SAFE_LENGTH) {
-      toast(`This message is too long for some devices to open in ${app}. Copy it instead.`, { tone: 'error' });
+      toast(`The subject is too long to open in ${app}. Shorten it, or copy the message.`, { tone: 'error' });
       return;
     }
+    if (paste && !(await copy(draft.body, `Message copied. Paste it in ${app}, as it is too long to fill in for you`))) return;
     const anchor = document.createElement('a');
     anchor.href = link;
     anchor.rel = 'noreferrer';
     // The page stays open, but browsers treat this as leaving and would warn about unsaved wording.
     onDirtyChange(false);
     anchor.click();
-    void logPrepared(`Handed to ${app}.`);
+    void logPrepared(paste ? `Copied to paste in ${app}.` : `Handed to ${app}.`);
   };
-  const openMail = () => openApp(mailtoLink(invoice.customerEmail, draft), 'the email app');
-  const openWhatsapp = () => openApp(whatsappLink(invoice.customerPhone, draft.body), 'WhatsApp');
-  const openMessages = () => openApp(smsLink(invoice.customerPhone, draft.body), 'the messages app');
+  const openMail = () => openApp((body) => mailtoLink(invoice.customerEmail, { ...draft, body }), 'the email app');
+  const openWhatsapp = () => openApp((body) => whatsappLink(invoice.customerPhone, body), 'WhatsApp');
+  const openMessages = () => openApp((body) => smsLink(invoice.customerPhone, body), 'the messages app');
 
   const recordSent = async () => {
     setRecording(true);
@@ -235,7 +242,7 @@ export function ReminderComposer({ invoice, activity, today, resume, senderName,
           </div>
 
           <div className="rem-act">
-            <Button icon="external" onClick={openWhatsapp}>Open in WhatsApp</Button>
+            <Button icon="external" onClick={() => void openWhatsapp()}>Open in WhatsApp</Button>
             <p className="small muted">
               This leaves the app. The message is passed to the WhatsApp app on this device, {invoice.customerPhone
                 ? <>addressed to <span className="num">{invoice.customerPhone}</span></>
@@ -244,14 +251,14 @@ export function ReminderComposer({ invoice, activity, today, resume, senderName,
           </div>
 
           <div className="rem-act">
-            <Button icon="external" onClick={openMessages}>Open in messages</Button>
+            <Button icon="external" onClick={() => void openMessages()}>Open in messages</Button>
             <p className="small muted">
               For a text message. This leaves the app, and your mobile operator may charge for it. {invoice.customerPhone ? 'The saved number is filled in.' : 'No phone number is saved, so you pick the contact.'} On a computer this may do nothing.
             </p>
           </div>
 
           <div className="rem-act">
-            <Button icon="external" onClick={openMail}>Open in email app</Button>
+            <Button icon="external" onClick={() => void openMail()}>Open in email app</Button>
             <p className="small muted">
               This leaves the app. The message{invoice.customerEmail ? ' and address are' : ' is'} passed to the email program this device uses, which may be webmail. You press send there.
             </p>

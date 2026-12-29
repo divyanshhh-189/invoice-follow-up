@@ -2,13 +2,14 @@ import {
   addAccount, freeName, lastUsed, listAccounts, noteLogin, removeAccount, removeAllAccounts, requireFreeName, setName,
 } from './accounts';
 import {
-  checkPassphrase, deriveKey, importKey, newKdf, open, openBytes, randomKeyBytes, seal, sealBytes, type KdfParams,
+  checkPassphrase, deriveKey, deriveKeyBytes, importKey, newKdf, open, openBytes, randomKeyBytes, seal, sealBytes, type KdfParams,
 } from './crypto';
 import {
-  commit, deleteVault, dropEverything, readAll, readStoredFile, type EncryptedRecord, type VaultMeta,
+  commit, deleteVault, dropEverything, readAll, readMeta, readStoredFile, type BackupFolder, type EncryptedRecord, type VaultMeta,
 } from './db';
-import { LockedError, StorageError, VaultChangedError, VaultExistsError, WrongPassphraseError } from './errors';
+import { LockedError, StorageError, VaultChangedError, VaultExistsError, WrongPassphraseError, WrongRecoveryCodeError } from './errors';
 import { emit, onTabMessage, tellOtherTabs } from './events';
+import { newRecoveryCode, openWithRecovery, sealForRecovery } from './recovery';
 import { sampleRecords } from './samples';
 import { clearSettings } from './settings';
 import type { Activity, BackupStatus, Invoice, StoredItem } from './types';
@@ -352,18 +353,29 @@ export function backupStatus(): BackupStatus {
   return backup ? { lastAt: backup.at, changed: revision !== backup.revision } : { changed: records.invoices.size > 0 };
 }
 
+/** Everything in an account, sealed again under a new key. Ends a recovery code, which was for the old key. */
+async function sealAgain(
+  { records, key, meta }: Pick<Session, 'records' | 'key' | 'meta'>, fresh: { key: CryptoKey; meta: VaultMeta },
+): Promise<{ put: EncryptedRecord[]; meta: VaultMeta }> {
+  const { invoices, activity, items } = records;
+  const put = await sealRows(fresh.key, fresh.meta.keyId, toRows(invoices.values(), activity.values(), items.values()));
+  const fileKey = await openFileKey(key, meta);
+  return {
+    put,
+    meta: {
+      ...fresh.meta, ...(meta.folder && { folder: meta.folder }),
+      ...(fileKey && { fileKey: await sealBytes(fresh.key, fileKey, fileKeyContext(fresh.meta.keyId)) }),
+    },
+  };
+}
+
 export async function changePassphrase(currentPassphrase: string, next: string): Promise<void> {
   requireSession();
   checkPassphrase(next);
   await keyFor(currentPassphrase, requireSession().meta);
   const fresh = await newKey(next);
   await writeFresh(async (current, check) => {
-    const { invoices, activity, items } = current.records;
-    const put = await sealRows(fresh.key, fresh.meta.keyId, toRows(invoices.values(), activity.values(), items.values()));
-    const fileKey = await openFileKey(current.key, current.meta);
-    const meta: VaultMeta = {
-      ...fresh.meta, ...(fileKey && { fileKey: await sealBytes(fresh.key, fileKey, fileKeyContext(fresh.meta.keyId)) }),
-    };
+    const { put, meta } = await sealAgain(current, fresh);
     // One transaction: either every record is under the new key, or every one is still under the old.
     await commit(current.account, { check, clear: 'records', meta, put });
     tellOtherTabs('vault', current.account);
@@ -371,6 +383,74 @@ export async function changePassphrase(currentPassphrase: string, next: string):
     current.meta = meta;
   });
 }
+
+// --- Recovery code ---
+
+export const hasRecovery = (): boolean => session?.meta.recovery !== undefined;
+
+/** For the login page. */
+export async function accountHasRecovery(id: string): Promise<boolean> {
+  return (await readMeta(id))?.recovery !== undefined;
+}
+
+/** `quiet` changes leave the last backup up to date. */
+async function changeMeta(change: Pick<VaultMeta, 'recovery' | 'folder'>, { quiet = false, keyId }: { quiet?: boolean; keyId?: string } = {}): Promise<void> {
+  await writeFresh(async (current, check) => {
+    if (keyId && current.meta.keyId !== keyId) throw new VaultChangedError();
+    const meta = { ...current.meta, ...change, revision: current.meta.revision + 1 };
+    if (quiet && meta.backup) meta.backup = { ...meta.backup, revision: meta.backup.revision + 1 };
+    await commit(current.account, { check, meta });
+    tellOtherTabs('data', current.account);
+    if (session === current) current.meta = meta;
+  });
+  emit('data');
+}
+
+/** Makes a code, which opens nothing until `turnOn` is called. It replaces any code before it. */
+export async function prepareRecovery(passphrase: string): Promise<{ code: string; turnOn: () => Promise<void> }> {
+  const current = requireSession();
+  const { keyId, kdf } = current.meta;
+  await keyFor(passphrase, current.meta);
+  const code = newRecoveryCode();
+  const recovery = await sealForRecovery(await deriveKeyBytes(passphrase, kdf), code, kdf);
+  requireStill(current);
+  return { code, turnOn: () => changeMeta({ recovery }, { keyId }) };
+}
+
+export const removeRecovery = (): Promise<void> => changeMeta({ recovery: undefined });
+
+/** Opens an account with its recovery code and gives it a new passphrase, in one step. Uses the code up. */
+export async function recoverAccount(accountId: string, code: string, next: string): Promise<void> {
+  checkPassphrase(next);
+  const startedAt = lockCount;
+  opening = accountId;
+  try {
+    const { meta: old, records: stored } = await readAll(accountId);
+    if (!old) throw new VaultChangedError();
+    const key = old.recovery && await openWithRecovery(old.recovery, code, old.kdf);
+    if (!key) throw new WrongRecoveryCodeError();
+    const records = await openRows(key, old.keyId, stored);
+    const fresh = await newKey(next);
+    const { put, meta } = await sealAgain({ records, key, meta: old }, fresh);
+    if (lockCount !== startedAt || session) throw new LockedError();
+    await commit(accountId, {
+      check: (now) => { if (now?.keyId !== old.keyId || now.revision !== old.revision) throw new VaultChangedError(); },
+      clear: 'records', meta, put,
+    });
+    tellOtherTabs('vault', accountId);
+    if (lockCount !== startedAt || session) throw new LockedError();
+    session = { account: accountId, key: fresh.key, meta, records };
+  } finally {
+    opening = undefined;
+  }
+  emit('unlock');
+  await noteLogin(accountId).then(accountsChanged, () => undefined);
+}
+
+// --- Folder for automatic backups ---
+
+export const backupFolder = (): BackupFolder | undefined => session?.meta.folder;
+export const setBackupFolder = (folder: BackupFolder | undefined): Promise<void> => changeMeta({ folder }, { quiet: true });
 
 export async function deleteAccount(id: string): Promise<void> {
   // The records go first: if this is cut short, the account is still listed and can be deleted again.
@@ -395,7 +475,7 @@ export async function deleteAllData(): Promise<void> {
 /** Seals data so that the current passphrase opens it, along with what is needed to derive the key. */
 export async function sealForExport(value: unknown, context: (kdf: KdfParams) => string) {
   const { key, meta } = requireSession();
-  return { kdf: meta.kdf, sealed: await seal(key, value, context(meta.kdf)) };
+  return { kdf: meta.kdf, recovery: meta.recovery, sealed: await seal(key, value, context(meta.kdf)) };
 }
 
 onTabMessage((message, account) => {

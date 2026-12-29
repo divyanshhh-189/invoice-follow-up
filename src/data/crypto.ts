@@ -35,6 +35,12 @@ export function newKdf(): KdfParams {
   return { name: 'PBKDF2', hash: 'SHA-256', iterations: ITERATIONS, salt: crypto.getRandomValues(new Uint8Array(16)) };
 }
 
+/** The bytes of the key `deriveKey` gives. Only for sealing them under a recovery code. */
+export async function deriveKeyBytes(passphrase: string, { name, hash, iterations, salt }: KdfParams): Promise<ArrayBuffer> {
+  const material = await subtle().importKey('raw', new TextEncoder().encode(passphrase.normalize('NFKC')), name, false, ['deriveBits']);
+  return subtle().deriveBits({ name, hash, iterations, salt }, material, 256);
+}
+
 /** The key cannot be exported, even by code in this page. */
 export async function deriveKey(passphrase: string, { name, hash, iterations, salt }: KdfParams): Promise<CryptoKey> {
   // Normalised, so the same passphrase typed on another keyboard or system still matches.

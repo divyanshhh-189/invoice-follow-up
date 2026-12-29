@@ -270,6 +270,9 @@ export interface Overview {
 export interface BackupSummary { createdAt: string; invoiceCount: number; activityCount: number; }
 
 /** A backup counts only if the current passphrase opens it. */
+/** A passphrase, or a recovery code that was on when the backup was made. */
+export type BackupSecret = string | { recoveryCode: string };
+
 export interface BackupStatus {
   /** ISO timestamp. */
   lastAt?: string;
@@ -334,7 +337,20 @@ export interface DataApi {
   /** Like `lock`, in every tab with this account open, and returns them to the login page. */
   logOut(): void;
   isUnlocked(): boolean;
+  /** Ends the recovery code, if there is one. */
   changePassphrase(current: string, next: string): Promise<void>;
+  /**
+   * Makes a code that can open the account and its later backups without the passphrase. Show it once: it isn't stored,
+   * and it works only after `turnOn`. Throws WrongPassphraseError.
+   */
+  prepareRecovery(passphrase: string): Promise<{ code: string; turnOn: () => Promise<void> }>;
+  removeRecovery(): Promise<void>;
+  /** Whether the open account has a code. */
+  hasRecovery(): boolean;
+  /** The same for any account, while locked. */
+  accountHasRecovery(id: string): Promise<boolean>;
+  /** Logs in with the code and sets a new passphrase. Uses the code up. Throws WrongRecoveryCodeError. */
+  recoverAccount(accountId: string, code: string, next: string): Promise<void>;
   /** Deletes every account. Works while locked. Also clears settings. */
   deleteAllData(): Promise<void>;
   subscribe(listener: (event: DataEvent) => void): () => void;
@@ -397,12 +413,25 @@ export interface DataApi {
   /** Opens with the passphrase in use at the time of export. Also notes that a backup was made. */
   exportBackup(): Promise<Blob>;
   /** Reads a backup without changing anything, so the user can confirm first. */
-  inspectBackup(file: Blob, passphrase: string): Promise<BackupSummary>;
+  inspectBackup(file: Blob, secret: BackupSecret): Promise<BackupSummary>;
   /**
-   * Replaces all records of the open account, whose passphrase stays. `passphrase` is the backup's.
-   * With `asAccount`, or when there is no account yet, it makes a new account that opens with the backup's passphrase.
+   * Replaces all records of the open account, whose passphrase stays. `secret` is the backup's.
+   * With `asAccount`, or when there is no account yet, it makes a new account that opens with the backup's passphrase,
+   * or with `newPassphrase` when a recovery code was used.
    */
-  restoreBackup(file: Blob, passphrase: string, options?: { asAccount?: string }): Promise<void>;
+  restoreBackup(file: Blob, secret: BackupSecret, options?: { asAccount?: string; newPassphrase?: string }): Promise<void>;
+  /** Automatic backups. True in Chrome and Edge on computers. */
+  folderBackupSupported(): boolean;
+  /** Undefined when automatic backups are off, or while locked. */
+  backupFolderName(): string | undefined;
+  /** Call from a click. False when the user picked nothing. */
+  chooseBackupFolder(): Promise<boolean>;
+  /** Files already in the folder stay. */
+  forgetBackupFolder(): Promise<void>;
+  /** Browsers may want permission again after a restart. With `ask`, call it from a click. */
+  mayWriteToFolder(options?: { ask?: boolean }): Promise<boolean>;
+  /** Does nothing when the last backup is up to date, unless `always`: a folder just chosen has no backup yet. */
+  writeFolderBackup(options?: { always?: boolean; now?: Date }): Promise<void>;
   /** Unencrypted. The screen must confirm with the user first. */
   exportCsv(ids?: string[]): Promise<Blob>;
 

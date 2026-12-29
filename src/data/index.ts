@@ -3,7 +3,7 @@ export type * from './types';
 export {
   CustomerExistsError, DataError, InvalidAccountNameError, InvalidBackupError, InvalidFileError, InvalidInvoiceError, InvalidItemError,
   InvalidPaymentError, LockedError, NameTakenError, NotFoundError, StorageError, UnsupportedBrowserError,
-  VaultChangedError, VaultExistsError, WeakPassphraseError, WrongPassphraseError,
+  VaultChangedError, VaultExistsError, WeakPassphraseError, WrongPassphraseError, WrongRecoveryCodeError,
 } from './errors';
 export { MIN_PASSPHRASE_LENGTH } from './crypto';
 export { addDays, daysBetween, formatDate, isValidDate, localDateOf, todayLocal } from './dates';
@@ -18,8 +18,8 @@ export {
 export { subscribe } from './events';
 export { getSettings, saveSettings } from './settings';
 export {
-  backupStatus, changePassphrase, createVault, currentAccountId, deleteAccount, deleteAllData, isUnlocked, lock, logOut,
-  renameAccount, unlock, vaultExists,
+  accountHasRecovery, backupStatus, changePassphrase, createVault, currentAccountId, deleteAccount, deleteAllData, hasRecovery, isUnlocked, lock, logOut,
+  prepareRecovery, recoverAccount, removeRecovery, renameAccount, unlock, vaultExists,
 } from './vault';
 export { DEFAULT_ACCOUNT_NAME, freeName, lastUsed, listAccounts, MAX_ACCOUNT_NAME } from './accounts';
 export {
@@ -37,5 +37,8 @@ export { AGE_LABELS, ageing, customerSummaries, forecast, lateFee, statement } f
 export { nameKey } from './names';
 export { backupDue } from './backup-status';
 export { exportBackup, inspectBackup, restoreBackup } from './backup';
+export {
+  backupFolderName, chooseBackupFolder, folderBackupSupported, forgetBackupFolder, mayWriteToFolder, writeFolderBackup,
+} from './folder-backup';
 export { exportCsv } from './csv';
 export { isStoragePersistent, requestPersistentStorage, runPrivacyCheck } from './privacy';

@@ -1,5 +1,6 @@
 import type { KdfParams, Sealed } from './crypto';
 import { DataError, StorageError } from './errors';
+import type { RecoveryKey } from './recovery';
 
 /** Every database of this app starts with this. */
 export const DB_PREFIX = 'invoice-follow-up';
@@ -25,7 +26,13 @@ export interface VaultMeta {
   fileKey?: Sealed;
   /** When the last backup was made, and the revision it holds. Missing in workspaces from before this was noted. */
   backup?: { at: string; revision: number };
+  /** The passphrase's key, sealed with a recovery code. Missing unless the user turned that on. */
+  recovery?: RecoveryKey;
+  /** Where automatic backups go. `tag` keeps the files of accounts and devices that share a folder apart. */
+  folder?: BackupFolder;
 }
+
+export interface BackupFolder { handle: FileSystemDirectoryHandle; tag: string; }
 
 /** What a record holds, and which type it is, is all inside `data`. */
 export interface EncryptedRecord extends Sealed { id: string; }

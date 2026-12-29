@@ -14,8 +14,10 @@ import { AlertsAndKeys } from './AlertsAndKeys';
 import { BusinessSection } from './BusinessSection';
 import { TemplatesSection } from './TemplatesSection';
 import { AccountSection } from './AccountSection';
+import { FolderSection } from './FolderSection';
 import { PassphraseDialog } from './PassphraseDialog';
 import { PrivacyCheck } from './PrivacyCheck';
+import { RecoverySection } from './RecoverySection';
 import './settings.css';
 
 const BACKUP_DAYS = [1, 3, 7, 14, 30];
@@ -23,7 +25,7 @@ const LOCK_MINUTES = [1, 2, 5, 10, 15, 30, 60];
 
 export function SettingsScreen() {
   const { theme, lockMinutes, backupDays } = useSettings();
-  const { invoices, backup, today } = useRecords();
+  const { invoices, backup, recovery, today } = useRecords();
   const { current: account } = useAccounts();
   const confirm = useConfirm();
   const toast = useToast();
@@ -62,6 +64,10 @@ export function SettingsScreen() {
         <Button onClick={() => setOpen('passphrase')}>Change passphrase</Button>
       </Section>
 
+      <Section title="Recovery code" text="Optional. Opens your account if you forget the passphrase. It is made on this device and is not sent or stored anywhere.">
+        <RecoverySection />
+      </Section>
+
       <Section title="Your business" text="Used on printed invoices and statements, in reminders, and for UPI codes. Encrypted like your other records.">
         <BusinessSection />
       </Section>
@@ -95,7 +101,7 @@ export function SettingsScreen() {
         <AlertsAndKeys />
       </Section>
 
-      <Section title="Encrypted backup" text="The file opens only with the passphrase in use when it was made. If you lose that passphrase, the backup cannot be recovered by anyone.">
+      <Section title="Encrypted backup" text="The file opens only with the passphrase in use when it was made, or a recovery code that was on then. Without either, nobody can open it.">
         <div className="row">
           <Button variant="primary" icon="download" busy={savingBackup} onClick={() => void saveBackup()}>Save encrypted backup</Button>
           <Button icon="upload" onClick={() => setOpen('restore')}>Restore a backup</Button>
@@ -114,6 +120,11 @@ export function SettingsScreen() {
         </div>
       </Section>
 
+      <Section title="Automatic backups" text="Saves an encrypted backup in a folder you choose, shortly after each change. It keeps one file for each day of the week and replaces last week’s.">
+        <FolderSection />
+        <p className="small muted settings__kept">Changes made just before you lock are saved the next time you log in. If the folder syncs to a cloud service, that service gets the encrypted files.</p>
+      </Section>
+
       <Section title="Move to another computer or phone" text="Nothing syncs by itself, so an encrypted backup carries your records.">
         <ol className="settings__steps small">
           <li>Save an encrypted backup above and copy the file across yourself.</li>
@@ -130,7 +141,7 @@ export function SettingsScreen() {
       <Section title="Where your data is kept">
         <div className="stack prose">
           <p>Records are encrypted and stored in this browser profile on this device. They do not sync to your other devices, browsers or profiles.</p>
-          <p>The app has no server, online account, analytics or error reporting. Stored unencrypted are account names, creation and login dates, the date of each account’s last backup, and your theme, lock time, backup reminder, reminder language, shortcut and alert choices. Everyone who uses this browser profile shares those choices.</p>
+          <p>The app has no server, online account, analytics or error reporting. Stored unencrypted are account names, creation and login dates, the date of each account’s last backup, the name of its backup folder, and your theme, lock time, backup reminder, reminder language, shortcut and alert choices. Everyone who uses this browser profile shares those choices.</p>
           <p>Only you can take data out of the app: by saving or printing a file, or by copying a reminder or opening it in your email app or WhatsApp. Backups are encrypted. CSV files, PDFs, QR pictures and copies of attached files are not.</p>
           <p>If you turn on alerts, they show how many invoices need you, never names or amounts. For that, the follow-up dates stay in memory while the app is locked.</p>
         </div>
@@ -156,7 +167,7 @@ export function SettingsScreen() {
       </Section>
     </div>
 
-    {open === 'passphrase' && <PassphraseDialog onClose={close} onDone={() => { close(); toast('Passphrase changed. Save a new backup to match it.'); }} />}
+    {open === 'passphrase' && <PassphraseDialog hasCode={recovery} onClose={close} onDone={() => { close(); toast(recovery ? 'Passphrase changed. Make a new recovery code and save a new backup.' : 'Passphrase changed. Save a new backup to match it.'); }} />}
     {open === 'restore' && <RestoreDialog replacing={invoices.length} onClose={close} onDone={() => { close(); toast('Backup restored'); }} />}
     {open === 'delete-account' && account && <DeleteDialog account={account} onClose={close} />}
     {open === 'delete' && <DeleteDialog onClose={close} />}

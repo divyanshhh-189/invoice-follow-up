@@ -49,9 +49,9 @@ The browser checks need `npx playwright install chromium` once, or `CHROME_PATH`
 - Records are kept in IndexedDB in one browser profile on one device, encrypted with a key made from your passphrase
   (PBKDF2 and AES-GCM from the browser's Web Crypto). The passphrase is never stored.
 - Nothing syncs. To move to another device, save an encrypted backup there and restore it.
-- A lost passphrase cannot be reset. Records and backups made with it cannot be recovered by anyone.
+- A lost passphrase cannot be reset. Unless you made a recovery code, nobody can recover the records or backups made with it.
 - Clearing site data, removing the browser profile or closing a private window erases the records. Save backups often.
-- Account names, creation and login dates, theme, lock time, reminder, shortcut and alert choices, the date of the last backup and a count of changes are stored unencrypted.
+- Account names, creation and login dates, theme, lock time, reminder, shortcut and alert choices, the date of the last backup, the backup folder and a count of changes are stored unencrypted.
 - Unfinished invoices and reminders are kept, encrypted, and offered again after you log in. They are not part of backups. Other small forms are not kept.
 - Encryption protects records while the app is locked. It cannot protect an unlocked app from someone at your keyboard,
   or from malware or browser extensions that can read pages.
@@ -108,6 +108,20 @@ of the cash due each week.
 *Undo* takes back the latest change until the next one or until the app locks, unless files were added or deleted. Press *?* for the keyboard shortcuts.
 Desktop alerts are off until you turn them on. They show counts, never names or amounts, and only while the app is open.
 
+## Recovery code
+
+*Settings*, *Recovery code* makes a code of 24 letters and digits, shown once. With it you can open the account and set a new passphrase, from
+*Forgot your passphrase?* on the login page. It also opens backups made while it was on. The app never stores the code, only the account's
+key sealed with it. Using the code or changing the passphrase ends it, so make a new one afterwards. Anyone with the code and your device, or
+one of those backups, can read the records. Turning a code off does not change backups already made.
+
+## Automatic backups
+
+In Chrome and Edge on a computer, *Settings*, *Automatic backups* saves an encrypted backup in a folder you choose, about 20 seconds after a
+change. It keeps one file for each day of the week, so each is replaced a week later. A change made just before locking is saved after the
+next login. The browser may ask for permission again after a restart; the overview then says that backups are paused. If the folder syncs to
+a cloud service, that service receives the encrypted files. Phones, Firefox and Safari can't do this, so save backups by hand there.
+
 ## Backup reminders
 
 The overview suggests a backup when records have changed and the last one is a week old, or the day after your first invoice.
@@ -116,7 +130,7 @@ Change or turn this off in *Settings*. The app knows that it made a file, not wh
 ## Reminders, WhatsApp, text messages and email
 
 The app prepares wording in English, Hindi or your own templates. It never sends anything, and a prepared reminder is not logged as contact. You can copy the message
-or open it in your email app. Opening it hands the message to that app, which has its own rules for storing and syncing drafts.
+or open it in your email app. A message too long for a link, as many in Hindi are, is copied for you to paste into the app that opens. Opening it hands the message to that app, which has its own rules for storing and syncing drafts.
 After you send it, record the contact yourself.
 
 *Open in messages* passes the text to the phone's SMS app. Your mobile operator may charge for it.

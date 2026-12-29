@@ -1,9 +1,10 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { lastUsed, unlock, WrongPassphraseError } from '../data';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { accountHasRecovery, lastUsed, unlock, WrongPassphraseError } from '../data';
 import { Button, formatDateTime, Icon, Loading, PassphraseField } from '../ui';
 import { DeleteDialog } from './DeleteDialog';
 import { GateFrame } from './GateFrame';
 import { messageOf } from './messageOf';
+import { RecoverDialog } from './RecoverDialog';
 import { useAccounts } from './useAccounts';
 
 /** How this tab last left an account. Kept in memory only. */
@@ -18,13 +19,24 @@ export function Login({ left, onCreate }: { left: Left | null; onCreate: () => v
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  /** Whether the account shown has a recovery code. Unknown until looked up. */
+  const [hasCode, setHasCode] = useState<boolean>();
   const field = useRef<HTMLInputElement>(null);
 
-  if (!accounts) return <GateFrame><Loading label="Reading accounts" /></GateFrame>;
-
   // A locked account stays in front, so that coming back takes only the passphrase.
-  const held = choosing ? undefined : accounts.find(({ id }) => id === left?.account);
-  const account = held ?? accounts.find(({ id }) => id === picked) ?? lastUsed(accounts);
+  const held = choosing ? undefined : accounts?.find(({ id }) => id === left?.account);
+  const account = held ?? accounts?.find(({ id }) => id === picked) ?? lastUsed(accounts ?? []);
+  const accountId = account?.id;
+  useEffect(() => {
+    setHasCode(undefined);
+    if (!forgot || !accountId) return;
+    let current = true;
+    accountHasRecovery(accountId).then((has) => { if (current) setHasCode(has); }, () => { if (current) setHasCode(false); });
+    return () => { current = false; };
+  }, [forgot, accountId]);
+
+  if (!accounts) return <GateFrame><Loading label="Reading accounts" /></GateFrame>;
 
   const pick = (id: string) => { setPicked(id); setPassphrase(''); setError(''); setForgot(false); };
   const submit = async (e: FormEvent) => {
@@ -80,12 +92,16 @@ export function Login({ left, onCreate }: { left: Left | null; onCreate: () => v
         </div>
         {forgot && account && (
           <div className="stack small gate__forgot">
-            <p>It is not stored anywhere, so it cannot be reset or recovered. Backups made with it need it too.</p>
-            <p>If you have a backup and know its passphrase, choose <em>Create account</em> and restore the backup there. If not, you can delete this account and start again.</p>
+            {hasCode ? <>
+              <p>This account has a recovery code. Use it to choose a new passphrase.</p>
+              <div><Button small onClick={() => setRecovering(true)}>Use your recovery code</Button></div>
+            </> : hasCode === false && <p>It is not stored anywhere, and this account has no recovery code, so it cannot be reset. Backups made with it need it too.</p>}
+            <p>If you have a backup and know its passphrase or recovery code, choose <em>Create account</em> and restore the backup there. If not, you can delete this account and start again.</p>
             <div><Button variant="danger" small icon="trash" onClick={() => setDeleting(true)}>Delete this account</Button></div>
           </div>
         )}
       </form>
+      {recovering && account && <RecoverDialog account={account} onClose={() => setRecovering(false)} />}
       {deleting && account && <DeleteDialog account={account} onClose={() => setDeleting(false)} />}
     </GateFrame>
   );

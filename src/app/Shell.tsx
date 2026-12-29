@@ -7,6 +7,7 @@ import { OverviewScreen } from '../features/overview';
 import { ReportsScreen } from '../features/reports';
 import { SettingsScreen } from '../features/settings';
 import { Button, Dialog, ErrorState, Icon, Loading, useToast, type IconName } from '../ui';
+import { useAutoBackup } from './folderBackup';
 import { noteFollowUps, startAlerts } from './alerts';
 import { Brand } from './GateFrame';
 import { Leftovers } from './Leftovers';
@@ -38,6 +39,7 @@ export function Shell({ onIdleLock }: { onIdleLock: () => void }) {
   const takeBack = useUndo();
   const [helping, setHelping] = useState(false);
   useFocusFallback();
+  useAutoBackup();
   const overdue = invoices.filter((i) => !i.archived && statusOf(i, today) === 'overdue').length;
   const add = () => go({ screen: 'invoices', entry: { view: 'new' } });
   const ready = status === 'ready';

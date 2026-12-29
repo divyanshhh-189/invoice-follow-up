@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { createVault, InvalidAccountNameError, MAX_ACCOUNT_NAME, MIN_PASSPHRASE_LENGTH, NameTakenError } from '../data';
+import { createVault, InvalidAccountNameError, MAX_ACCOUNT_NAME, MIN_PASSPHRASE_LENGTH, NameTakenError, requestPersistentStorage } from '../data';
 import { Button, Checkbox, focusInvalid, Notice, PassphraseField, TextField } from '../ui';
 import { GateFrame } from './GateFrame';
 import { messageOf } from './messageOf';
@@ -36,6 +36,8 @@ export function CreateAccount({ onCancel }: { onCancel?: () => void }) {
     if (unnamed || nameError || short || mismatch || unread) { focusInvalid(form.current); return; }
     setBusy(true);
     setFailure('');
+    // Asked on the click, as some browsers show a question. The account doesn't depend on the answer.
+    void requestPersistentStorage().catch(() => false);
     try {
       await createVault(passphrase, { withSamples: samples, name });
     } catch (error) {
@@ -68,7 +70,7 @@ export function CreateAccount({ onCancel }: { onCancel?: () => void }) {
         <Checkbox checked={samples} onChange={(e) => setSamples(e.target.checked)} label={<>Start with sample invoices<br /><span className="field__hint">Fictional customers to explore with. Delete them in one step.</span></>} />
         <div>
           <Checkbox checked={understood} onChange={(e) => setUnderstood(e.target.checked)} aria-invalid={tried && !!unread ? true : undefined} aria-describedby={tried && unread ? 'unread' : undefined}
-            label="I understand that a lost passphrase cannot be reset, and that my records and backups cannot be opened without it." />
+            label="I understand that nobody can reset a lost passphrase. Unless I make a recovery code in Settings, my records and backups cannot be opened without it." />
           {tried && unread && <p className="field__error" id="unread">{unread}</p>}
         </div>
         {failure && <Notice tone="warn">{failure}</Notice>}

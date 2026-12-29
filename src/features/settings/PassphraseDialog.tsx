@@ -3,7 +3,7 @@ import { messageOf } from '../../app/messageOf';
 import { changePassphrase, MIN_PASSPHRASE_LENGTH, WrongPassphraseError } from '../../data';
 import { Button, Checkbox, Dialog, focusInvalid, Notice, PassphraseField } from '../../ui';
 
-export function PassphraseDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export function PassphraseDialog({ hasCode, onClose, onDone }: { hasCode: boolean; onClose: () => void; onDone: () => void }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -41,6 +41,7 @@ export function PassphraseDialog({ onClose, onDone }: { onClose: () => void; onD
       <Button variant="primary" type="submit" form="passphrase-form" busy={busy}>{busy ? 'Encrypting records' : 'Change passphrase'}</Button>
     </>}>
       <form ref={form} id="passphrase-form" className="stack" onSubmit={submit} noValidate>
+        {hasCode && <Notice>Your recovery code belongs to the current passphrase, so it stops opening this account. Make a new one afterwards.</Notice>}
         <PassphraseField label="Current passphrase" autoComplete="current-password" autoFocus value={current} onChange={(e) => setCurrent(e.target.value)} error={errors.current} />
         <PassphraseField label="New passphrase" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint={`At least ${MIN_PASSPHRASE_LENGTH} characters.`} error={errors.next} />
         <PassphraseField label="Repeat new passphrase" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} error={errors.repeat} />

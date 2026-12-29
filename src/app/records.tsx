@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { backupStatus, isUnlocked, listActivity, listInvoices, listItems, subscribe, todayLocal } from '../data';
+import { backupFolderName, backupStatus, hasRecovery, isUnlocked, listActivity, listInvoices, listItems, subscribe, todayLocal } from '../data';
 import type { Activity, Attachment, BackupStatus, Business, Customer, FormDraft, Invoice, MessageTemplate, RepeatingInvoice } from '../data/types';
 
 interface Records {
@@ -7,6 +7,10 @@ interface Records {
   invoices: Invoice[];
   activity: Activity[];
   backup: BackupStatus;
+  /** Whether a recovery code is on. */
+  recovery: boolean;
+  /** The folder automatic backups go to. */
+  folder?: string;
   customers: Customer[];
   templates: MessageTemplate[];
   business?: Business;
@@ -28,7 +32,7 @@ export function useRecords(): Records {
 
 export function RecordsProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Omit<Records, 'today' | 'reload'>>({
-    status: 'loading', invoices: [], activity: [], backup: { changed: false }, customers: [], templates: [], repeats: [], attachments: [], drafts: [],
+    status: 'loading', invoices: [], activity: [], backup: { changed: false }, recovery: false, customers: [], templates: [], repeats: [], attachments: [], drafts: [],
   });
   const [today, setToday] = useState(() => todayLocal());
 
@@ -39,7 +43,7 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
         listInvoices(), listActivity(), listItems('customer'), listItems('template'), listItems('business'), listItems('repeat'),
         listItems('attachment'), listItems('draft'),
       ]);
-      setState({ status: 'ready', invoices, activity, backup: backupStatus(), customers, templates, business, repeats, attachments, drafts });
+      setState({ status: 'ready', invoices, activity, backup: backupStatus(), recovery: hasRecovery(), folder: backupFolderName(), customers, templates, business, repeats, attachments, drafts });
     } catch {
       if (isUnlocked()) setState((s) => ({ ...s, status: 'error' }));
     }
